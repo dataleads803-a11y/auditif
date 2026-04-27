@@ -668,49 +668,43 @@
                         </div>
                     </div>
                 </div>
-                <div class="contact-form-wrapper">
-                    <form id="contactForm">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="prenom">Prenom *</label>
-                                <input type="text" id="prenom" name="prenom" required placeholder="Votre prenom">
-                            </div>
-                            <div class="form-group">
-                                <label for="nom">Nom *</label>
-                                <input type="text" id="nom" name="nom" required placeholder="Votre nom">
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="email">Email *</label>
-                                <input type="email" id="email" name="email" required placeholder="votre@email.com">
-                            </div>
-                            <div class="form-group">
-                                <label for="telephone">Telephone *</label>
-                                <input type="tel" id="telephone" name="telephone" required placeholder="06 12 34 56 78">
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label for="service">Service souhaite *</label>
-                            <select id="service" name="service" required>
-                                <option value="">Selectionnez un service...</option>
-                                <option value="bilan_auditif">Bilan auditif gratuit</option>
-                                <option value="adaptation">Adaptation prothetique</option>
-                                <option value="reparation">Reparation / Entretien</option>
-                                <option value="renseignement">Renseignement general</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="message">Message (optionnel)</label>
-                            <textarea id="message" name="message" placeholder="Decrivez brievement votre situation ou vos questions..."></textarea>
-                        </div>
-                        <button type="submit" class="form-submit" id="submitBtn">
-                            <span class="spinner"></span>
-                            <span class="btn-text"><i class="fas fa-paper-plane"></i> Envoyer ma demande</span>
-                        </button>
-                        <div id="formMessage" class="form-message"></div>
-                    </form>
-                </div>
+               <div class="contact-form-wrapper">
+    <form id="contactForm">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Nom complet</label>
+                <input type="text" name="nom" placeholder="Ex: Jean Dupont" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="jean@exemple.com" required>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Téléphone</label>
+                <input type="tel" name="telephone" placeholder="06 00 00 00 00" required>
+            </div>
+            <div class="form-group">
+                <label>Service souhaité</label>
+                <select name="service">
+                    <option value="Bilan Auditif">Bilan Auditif Complet</option>
+                    <option value="Appareillage">Nouvel Appareillage</option>
+                    <option value="Entretien">Entretien / Réparation</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Message (Optionnel)</label>
+            <textarea name="message" placeholder="Comment pouvons-nous vous aider ?"></textarea>
+        </div>
+        <button type="submit" class="form-submit" id="submitBtn">
+            <span class="btn-text">Prendre rendez-vous</span>
+            <div class="spinner"></div>
+        </button>
+        <div id="formMessage" class="form-message"></div>
+    </form>
+</div>
             </div>
         </div>
     </section>
@@ -835,82 +829,40 @@
     </div>
 
     <!-- SCRIPTS -->
-    <script>
-        // Navbar scroll effect
-        window.addEventListener('scroll', () => {
-            const navbar = document.getElementById('navbar');
-            if (window.scrollY > 50) {
-                navbar.classList.add('scrolled');
-            } else {
-                navbar.classList.remove('scrolled');
-            }
+   <script>
+    // 1. COLLER VOTRE URL ICI (Elle doit finir par /exec)
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbycYo-uONH9Jva_3BPsIuxd8xjZYrWH15bqz1L7XsQvSuXrEhP-Kr6nRjDbtNbIi0LN/exec'; 
+    
+    const form = document.getElementById('contactForm');
+    const btn = document.getElementById('submitBtn');
+    const msgBox = document.getElementById('formMessage');
 
-            // Scroll to top button
-            const scrollTop = document.getElementById('scrollTop');
-            if (window.scrollY > 500) {
-                scrollTop.classList.add('visible');
-            } else {
-                scrollTop.classList.remove('visible');
-            }
-        });
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        
+        // UI : Mode chargement
+        btn.disabled = true;
+        btn.innerHTML = "Envoi en cours...";
+        msgBox.style.display = "none";
 
-        // FAQ Toggle
-        function toggleFaq(element) {
-            const faqItem = element.parentElement;
-            const isActive = faqItem.classList.contains('active');
-
-            // Close all FAQ items
-            document.querySelectorAll('.faq-item').forEach(item => {
-                item.classList.remove('active');
+        fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+            .then(response => {
+                msgBox.innerHTML = "Succès ! Votre demande a été enregistrée.";
+                msgBox.className = "form-message success";
+                msgBox.style.display = "block";
+                form.reset();
+            })
+            .catch(error => {
+                msgBox.innerHTML = "Erreur de connexion. Veuillez réessayer.";
+                msgBox.className = "form-message error";
+                msgBox.style.display = "block";
+                console.error('Error!', error.message);
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = "Prendre rendez-vous";
             });
-
-            // Open clicked item if it wasn't active
-            if (!isActive) {
-                faqItem.classList.add('active');
-            }
-        }
-
-        // Form Submission
-        document.getElementById('contactForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-
-            const submitBtn = document.getElementById('submitBtn');
-            const formMessage = document.getElementById('formMessage');
-            const formData = new FormData(this);
-
-            // Show loading state
-            submitBtn.classList.add('loading');
-            submitBtn.disabled = true;
-            formMessage.className = 'form-message';
-            formMessage.style.display = 'none';
-
-            try {
-                // REMPLACEZ CETTE URL PAR VOTRE URL GOOGLE APPS SCRIPT
-                const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyP_tP16zin7rSqZYSySotZ8DeSNcWp7JvK3fOKdDqlO3G2pRSXfaSRwMC0w9DroSH4/exec';
-
-                const response = await fetch(SCRIPT_URL, {
-                    method: 'POST',
-                    body: formData
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    formMessage.className = 'form-message success';
-                    formMessage.textContent = 'Votre demande a ete envoyee avec succes ! Notre equipe vous contactera sous 24h.';
-                    this.reset();
-                } else {
-                    throw new Error(result.message || 'Erreur lors de l'envoi');
-                }
-            } catch (error) {
-                formMessage.className = 'form-message error';
-                formMessage.textContent = 'Une erreur s'est produite. Veuillez reessayer ou nous contacter directement au 01 42 78 56 90.';
-                console.error('Erreur:', error);
-            } finally {
-                submitBtn.classList.remove('loading');
-                submitBtn.disabled = false;
-            }
-        });
-    </script>
+    });
+</script>
 </body>
 </html>
